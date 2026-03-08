@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://example.org/supplychain#"
+     xml:base="http://example.org/supplychain"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+
+    <owl:Ontology rdf:about="http://example.org/supplychain"/>
+
+    <!-- Classes -->
+    <owl:Class rdf:about="#Supplier"/>
+    <owl:Class rdf:about="#Factory"/>
+    <owl:Class rdf:about="#Part"/>
+
+    <owl:Class rdf:about="#DelayedSupplier">
+        <rdfs:subClassOf rdf:resource="#Supplier"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#AtRiskFactory">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="#Factory"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="#depends_on"/>
+                        <owl:someValuesFrom rdf:resource="#DelayedSupplier"/>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <!-- Object Properties -->
+    <owl:ObjectProperty rdf:about="#supplies">
+        <rdfs:domain rdf:resource="#Supplier"/>
+        <rdfs:range rdf:resource="#Part"/>
+        <owl:inverseOf rdf:resource="#is_supplied_by"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#is_supplied_by"/>
+
+    <owl:ObjectProperty rdf:about="#uses">
+        <rdfs:domain rdf:resource="#Factory"/>
+        <rdfs:range rdf:resource="#Part"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#ships_to">
+        <rdfs:domain rdf:resource="#Supplier"/>
+        <rdfs:range rdf:resource="#Factory"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#depends_on">
+        <rdfs:domain rdf:resource="#Factory"/>
+        <rdfs:range rdf:resource="#Supplier"/>
+        <owl:propertyChainAxiom rdf:parseType="Collection">
+            <rdf:Description rdf:about="#uses"/>
+            <rdf:Description rdf:about="#is_supplied_by"/>
+        </owl:propertyChainAxiom>
+    </owl:ObjectProperty>
+
+    <!-- Example Individuals -->
+    <Supplier rdf:about="#SupplierA"/>
+    <DelayedSupplier rdf:about="#SupplierA"/>
+
+    <Part rdf:about="#PartX"/>
+
+    <Factory rdf:about="#Factory1"/>
+
+    <supplies rdf:about="#supplyRelation1">
+        <rdf:subject rdf:resource="#SupplierA"/>
+        <rdf:object rdf:resource="#PartX"/>
+    </supplies>
+
+    <uses rdf:about="#useRelation1">
+        <rdf:subject rdf:resource="#Factory1"/>
+        <rdf:object rdf:resource="#PartX"/>
+    </uses>
+
+</rdf:RDF>
